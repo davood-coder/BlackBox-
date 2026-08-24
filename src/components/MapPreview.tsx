@@ -4,6 +4,8 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { colors, fonts, radius } from "../theme";
 import type { Barbershop, Coordinates } from "../data";
 
+const CARTO_TILE_URL = process.env.EXPO_PUBLIC_CARTO_TILE_URL || "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+
 type MapPreviewProps = {
   shops: Barbershop[];
   selectedShop?: Barbershop;
@@ -171,7 +173,7 @@ export function MapPreview({
             attributionControl: false
           });
 
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          L.tileLayer('${CARTO_TILE_URL}', {
             subdomains: 'abcd',
             maxZoom: 19
           }).addTo(map);
@@ -305,7 +307,12 @@ export function MapPreview({
         const wrappedX = ((tx % n) + n) % n;
         const wrappedY = Math.min(n - 1, Math.max(0, ty));
         const sub = subdomains[Math.abs(tx + ty) % subdomains.length];
-        const url = `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${currentZoom}/${wrappedY}/${wrappedX}.png`;
+        const url = CARTO_TILE_URL
+          .replace("{s}", sub)
+          .replace("{z}", String(currentZoom))
+          .replace("{x}", String(wrappedX))
+          .replace("{y}", String(wrappedY))
+          .replace("{r}", "");
         tiles.push({
           id: `${currentZoom}-${tx}-${ty}`,
           url,

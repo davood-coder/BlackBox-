@@ -39,6 +39,11 @@ export const DEFAULT_COORDS: Coordinates = {
   longitude: -73.9855
 };
 
+const OVERPASS_API_URL = process.env.EXPO_PUBLIC_OVERPASS_API_URL || "https://overpass-api.de/api/interpreter";
+const NOMINATIM_API_URL = process.env.EXPO_PUBLIC_NOMINATIM_API_URL || "https://nominatim.openstreetmap.org";
+const BIGDATACLOUD_API_URL = process.env.EXPO_PUBLIC_BIGDATACLOUD_API_URL || "https://api.bigdatacloud.net/data/reverse-geocode-client";
+const IPAPI_URL = process.env.EXPO_PUBLIC_IPAPI_URL || "https://ipapi.co/json/";
+
 const imagePool = [images.luxuryBarbershop, images.masterBarber, images.barberToolsBoard];
 const fallbackOffsets = [
   { latitude: 0.006, longitude: -0.004 },
@@ -92,7 +97,7 @@ export async function fetchNearbyBarbershops(origin: Coordinates, radiusMeters =
     out center tags 50;
   `;
 
-  const response = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`, {
+  const response = await fetch(`${OVERPASS_API_URL}?data=${encodeURIComponent(query)}`, {
     headers: buildMapHeaders()
   });
   if (!response.ok) {
@@ -170,7 +175,7 @@ export async function geocodeArea(query: string): Promise<AreaSearchResult | nul
     "accept-language": "en"
   });
 
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
+  const response = await fetch(`${NOMINATIM_API_URL}/search?${params.toString()}`, {
     headers: buildMapHeaders()
   });
 
@@ -201,7 +206,7 @@ export async function reverseGeocodeAreaLabel(origin: Coordinates) {
       "accept-language": "en"
     });
 
-    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
+    const response = await fetch(`${NOMINATIM_API_URL}/reverse?${params.toString()}`, {
       headers: buildMapHeaders()
     });
 
@@ -217,7 +222,7 @@ export async function reverseGeocodeAreaLabel(origin: Coordinates) {
   // Fallback to BigDataCloud client API (free, fast, no CORS restriction)
   try {
     const bdcRes = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${origin.latitude}&longitude=${origin.longitude}&localityLanguage=en`
+      `${BIGDATACLOUD_API_URL}?latitude=${origin.latitude}&longitude=${origin.longitude}&localityLanguage=en`
     );
     if (bdcRes.ok) {
       const data = await bdcRes.json();
@@ -277,7 +282,7 @@ async function searchNominatimPlaces(query: string, limit: number) {
     "accept-language": "en"
   });
 
-  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
+  const response = await fetch(`${NOMINATIM_API_URL}/search?${params.toString()}`, {
     headers: buildMapHeaders()
   });
 
@@ -380,7 +385,7 @@ export type IPGeolocationResult = {
 };
 
 export async function fetchIPGeolocation(): Promise<IPGeolocationResult> {
-  const response = await fetch("https://ipapi.co/json/");
+  const response = await fetch(IPAPI_URL);
   if (!response.ok) {
     throw new Error(`IP Geolocation lookup failed: ${response.status}`);
   }

@@ -726,7 +726,8 @@ function ShopPanel({ navigation }: { navigation: any }) {
   }
 
   function handleOpenInGoogleMaps() {
-    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locAddress || "Gudluru, Andhra Pradesh, India")}`;
+    const baseUrl = process.env.EXPO_PUBLIC_GOOGLE_MAPS_SEARCH_URL || "https://www.google.com/maps/search/";
+    const url = `${baseUrl}?api=1&query=${encodeURIComponent(locAddress || "Gudluru, Andhra Pradesh, India")}`;
     Linking.openURL(url);
   }
 
